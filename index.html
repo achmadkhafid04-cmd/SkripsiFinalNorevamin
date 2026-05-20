@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Presentasi Skripsi: Optimasi Parameter PID Berbasis Algoritma Numerik Adaptif pada Simulasi Sistem Kontrol EHA Orde Tinggi">
+  <title>Optimasi PID-PPO | Presentasi Skripsi</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+
+  <div id="app-shell">
+
+    <header class="topnav">
+      <div class="topnav__track" id="topnav-track">
+        <button class="topnav__tab" data-slide="0">Judul</button>
+        <button class="topnav__tab" data-slide="1">Latar Belakang</button>
+        <button class="topnav__tab" data-slide="2">Teori Kontrol</button>
+        <button class="topnav__tab" data-slide="3">PPO-RL</button>
+        <button class="topnav__tab" data-slide="4">BENCHMARK EHA</button>
+        <button class="topnav__tab" data-slide="5">Prosedur</button>
+        <button class="topnav__tab" data-slide="6">Code Viewer</button>
+        <button class="topnav__tab" data-slide="7">Execution</button>
+        <button class="topnav__tab" data-slide="8">Dashboard</button>
+        <button class="topnav__tab" data-slide="9">Kesimpulan</button>
+        <button class="topnav__tab" data-slide="10">Terima Kasih</button>
+      </div>
+    </header>
+
+    <main class="editor">
+      <div id="slides-container" class="slides-container">
+
+        <!-- â”€â”€â”€ SLIDE 1: COVER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <section class="slide" data-slide="0">
+          <div class="cover-slide">
+            <div class="cover-grid"></div>
+            <div class="cover-content">
+              <div class="cover-badge">Sidang Skripsi 2026</div>
+              <h1 class="cover-title">
+                <span class="highlight">Optimasi Parameter PID</span> Berbasis Algoritma Numerik Adaptif Pada Simulasi
+                Sistem Kontrol <span class="highlight">Electro-Hydraulic Actuator</span> Orde Tinggi
+              </h1>
+              <div class="cover-subtitle">Fisika â€” Universitas Airlangga</div>
+              <div class="cover-author">Achmad Khafid Zakariya</div>
+              <div class="cover-nim">NIM: 182221008</div>
+              <div class="cover-advisors">
+                <div class="cover-advisors__title">Dewan Dosen</div>
+                <ul class="cover-advisors__list">
+                  <li><span class="role">Pembimbing 1:</span> Dr. Ir. Soegianto Soelistiono, M.Si.</li>
+                  <li><span class="role">Pembimbing 2:</span> Yhosep Gita Yhun Y., S.Si., M.T.</li>
+                  <li><span class="role">Penguji 1:</span> Nuril Ukhrowiyah S.Si., M.Si.</li>
+                  <li><span class="role">Penguji 2:</span> -</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- â”€â”€â”€ SLIDE 2: LATAR BELAKANG â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <section class="slide" data-slide="1">
+          <div class="section-slide">
+            <div class="section-slide__scroll" data-sections>
+              <div class="section-slide__track">
+
+                <!-- Section 0: Latar Belakang -->
+                <div class="section-page" data-section="0">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Latar Belakang</h2>
+                    <p>Sistem kontrol <strong>PID</strong> masih menjadi standar industri karena kesederhanaan dan
+                      keandalannya. Terbukti dari Bansal, Abbasi & Naghavi (2012, 2017) menyatakan prevalensi sekitar
+                      <strong>90%</strong> masih menggunakan PID.
+                    </p>
+                    <p>Namun, performanya sangat bergantung pada proses <strong>tuning parameter yang optimal</strong>.
+                      Terlebih untuk plant modern kebanyakan berorde tinggi yang memiliki dinamika kompleks, nonlinier,
+                      serta mode osilasi dengan redaman rendah, seperti aktuator berorde tinggi.</p>
+                    <p class="section-page__question">Sehingga penelitian ini mengusulkan pendekatan <strong>auto-tuning
+                        PID</strong> berbasis Reinforcement Learning menggunakan algoritma <strong>Proximal Policy
+                        Optimization (PPO)</strong>.</p>
+                  </div>
+                </div>
+
+                <!-- Section 1: Rumusan Masalah -->
+                <div class="section-page" data-section="1">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Rumusan Masalah</h2>
+                    <ul>
+                      <li><span class="rm-number">1</span> Bagaimana kinerja dan stabilitas metode tuning
+                        <strong>PPO-RL</strong> dan <strong>PID konvensional</strong> ketika diterapkan pada plant orde
+                        6 yang kompleks?
+                      </li>
+                      <li><span class="rm-number">2</span> Bagaimana merancang <strong>environment PPO-RL</strong> yang
+                        optimal?</li>
+                      <li><span class="rm-number">3</span> Bagaimana <strong>perbandingan kinerja</strong> secara
+                        kuantitatif?</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Section 2: Batasan Masalah -->
+                <div class="section-page" data-section="2">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Batasan Masalah</h2>
+                    <ul>
+                      <li>Hanya menggunakan Model Plant <strong>Linear Time Invariant (LTI) orde 6</strong> dari
+                        Electro-Hydraulic Actuator, merujuk pada model benchmark oleh <strong>Zhao S dkk.
+                          (2021)</strong>.</li>
+                      <li>Algoritma Machine Learning terbatas pada <strong>Proximal Policy Optimization (PPO)</strong>.
+                        Algoritma RL lainnya tidak digunakan dalam perbandingan.</li>
+                      <li>Metode konvensional pembanding utama adalah metode <strong>Ziegler-Nichols</strong>
+                        (approximasi FOPDT). Metode tuning manual atau metode klasik lainnya tidak disertakan.</li>
+                      <li>Pengujian dan evaluasi dilakukan menggunakan profil setpoint berbentuk <strong>tangga/step
+                          change</strong>. Profil setpoint lain (sinusoidal, acak) tidak diuji.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Section 3: Tujuan Penelitian -->
+                <div class="section-page" data-section="3">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Tujuan Penelitian</h2>
+                    <ul>
+                      <li><span class="rm-number">1</span> Mengimplementasikan sebuah sistem
+                        <strong>auto-tuning</strong> untuk kontroler PID dengan memanfaatkan algoritma Reinforcement
+                        Learning, khususnya <strong>Proximal Policy Optimization (PPO)</strong>.
+                      </li>
+                      <li><span class="rm-number">2</span> Melakukan <strong>analisis perbandingan performa</strong>
+                        antara kontroler PPO-RL yang telah dilatih dengan kontroler PID konvensional yang di-tuning
+                        menggunakan metode <strong>Ziegler-Nichols</strong>.</li>
+                      <li><span class="rm-number">3</span> Menunjukkan <strong>keunggulan performa</strong> kontrol PID
+                        hasil tuning PPO dibandingkan dengan tuning Ziegler-Nichols melalui studi komparatif berbasis
+                        metrik kinerja standar.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Section 4: Manfaat Penelitian -->
+                <div class="section-page" data-section="4">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Manfaat Penelitian</h2>
+                    <ul>
+                      <li><span class="rm-number">1</span> Memberikan bukti validasi metode <strong>Reinforcement
+                          Learning (RL)</strong> efektif untuk melakukan auto-tuning pada kontroler PID.</li>
+                      <li><span class="rm-number">2</span> Menambah referensi studi <strong>perbandingan
+                          performa</strong> kontroler berbasis PPO-RL dengan metode tuning konvensional.</li>
+                      <li><span class="rm-number">3</span> Menjadi fondasi untuk pengembangan <strong>sistem kontrol
+                          industri</strong> yang lebih efisien, dengan potensi untuk menghemat energi dan mengurangi
+                        keausan komponen mekanis.</li>
+                      <li><span class="rm-number">4</span> Memberikan studi komparatif mengenai keunggulan dan
+                        keterbatasan metode tuning PID klasik <strong>(Ziegler & Nichols, 1942)</strong> versus metode
+                        berbasis RL <strong>(Schulman dkk., 2017)</strong> dalam konteks sistem orde tinggi.</li>
+                      <li><span class="rm-number">5</span> Menghasilkan sistem kontrol yang lebih <strong>tangguh
+                          (robust) dan adaptif</strong>, yang mampu menjaga performa optimal meskipun kondisi operasi
+                        sistem berubah.</li>
+                    </ul>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="2">
+          <div class="section-slide">
+            <div class="section-slide__scroll" data-sections>
+              <div class="section-slide__track">
+
+                <!-- Section 0: Pengertian Sistem Kontrol -->
+                <div class="section-page" data-section="0">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title"> Sistem Kontrol</h2>
+                        <p class="teori-split__desc">Sistem kontrol dapat didefinisikan sebagai suatu interkoneksi
+                          antarkomponen yang membentuk sebuah sistem, yang bertujuan untuk mengendalikan, mengatur, atau
+                          mengarahkan sistem lain (Franklin, dkk., 2019).</p>
+                      </div>
+                      <div class="teori-split__right">
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Transfer Function (G(s))</div>
+                            <div class="teori-item-desc">Definisi Matematis hubungan Input dan output dari suatu model
+                            </div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Karakteristik Kinerja Sistem Kontrol</div>
+                            <div class="teori-item-desc">Evaluasi kerja respons transien dan respons keadaan tunak
+                              (Smith & Corripio, 2006).</div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Controller</div>
+                            <div class="teori-item-desc">Alat yang memperbaiki respons transien, serta meminimalkan
+                              kesalahan keadaan tunak (Ogata, 2010; Dorf & Bishop, 2017).</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 1: Close Loop -->
+                <div class="section-page" data-section="1">
+                  <div class="section-page__content section-page__content--wide">
+                    <h2 class="section-page__title">Sistem Kontrol Close Loop EHA</h2>
+                    <!-- Block Diagram SVG -->
+                    <div id="close-loop-diagram" class="teori-diagram-wrapper"
+                      style="cursor: pointer; position: relative;" title="Klik untuk memperbesar">
+                      <div class="diagram-zoom-hint"
+                        style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 4px; font-size: 11px; color: #fff;">
+                        ðŸ” Zoom</div>
+                      <svg class="teori-diagram-svg" viewBox="0 0 1150 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <marker id="arrowTeori" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                            <polygon points="0 0, 8 3, 0 6" fill="#a6adc8" />
+                          </marker>
+                        </defs>
+
+                        <!-- Feedforward path -->
+                        <rect x="250" y="10" width="110" height="35" rx="4" fill="rgba(137,180,250,0.1)"
+                          stroke="#89b4fa" stroke-width="1" />
+                        <text x="305" y="24" text-anchor="middle" fill="#89b4fa" font-family="Fira Code"
+                          font-size="9">Feedforward</text>
+                        <text x="305" y="36" text-anchor="middle" fill="#89b4fa" font-family="Fira Code"
+                          font-size="9">F(Xc)</text>
+
+                        <!-- Input Xc -->
+                        <text x="10" y="105" fill="#f9e2af" font-family="Fira Code" font-size="11">Xc</text>
+                        <line x1="30" y1="100" x2="60" y2="100" stroke="#f9e2af" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+
+                        <!-- Summing junction 1 -->
+                        <circle cx="72" cy="100" r="10" fill="none" stroke="#89b4fa" stroke-width="1.5" />
+                        <text x="72" y="104" text-anchor="middle" fill="#89b4fa" font-family="Fira Code"
+                          font-size="10">+</text>
+
+                        <!-- e(t) label -->
+                        <text x="95" y="92" fill="#6c7086" font-family="Fira Code" font-size="8">e(t)</text>
+                        <line x1="82" y1="100" x2="115" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+
+                        <!-- Nonlinear PID -->
+                        <rect x="115" y="80" width="100" height="40" rx="4" fill="rgba(203,166,247,0.12)"
+                          stroke="#cba6f7" stroke-width="1.5" />
+                        <text x="165" y="96" text-anchor="middle" fill="#cba6f7" font-family="Fira Code" font-size="9"
+                          font-weight="600">Nonlinear</text>
+                        <text x="165" y="108" text-anchor="middle" fill="#cba6f7" font-family="Fira Code" font-size="9"
+                          font-weight="600">PID</text>
+
+                        <line x1="215" y1="100" x2="250" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+
+                        <!-- Summing junction 2 -->
+                        <circle cx="262" cy="100" r="10" fill="none" stroke="#89b4fa" stroke-width="1.5" />
+                        <text x="262" y="104" text-anchor="middle" fill="#89b4fa" font-family="Fira Code"
+                          font-size="10">+</text>
+
+                        <!-- Feedforward arrow down -->
+                        <line x1="262" y1="45" x2="262" y2="88" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3"
+                          marker-end="url(#arrowTeori)" />
+
+                        <!-- Notch Filter -->
+                        <line x1="272" y1="100" x2="310" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <rect x="310" y="80" width="100" height="40" rx="4" fill="rgba(166,227,161,0.12)"
+                          stroke="#a6e3a1" stroke-width="1.5" />
+                        <text x="360" y="96" text-anchor="middle" fill="#a6e3a1" font-family="Fira Code"
+                          font-size="9">Notch Filter</text>
+                        <text x="360" y="108" text-anchor="middle" fill="#a6e3a1" font-family="Fira Code"
+                          font-size="9">Gn(s)</text>
+
+                        <!-- Ke -->
+                        <line x1="410" y1="100" x2="445" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <rect x="445" y="85" width="40" height="30" rx="4" fill="rgba(249,226,175,0.12)"
+                          stroke="#f9e2af" stroke-width="1" />
+                        <text x="465" y="104" text-anchor="middle" fill="#f9e2af" font-family="Fira Code"
+                          font-size="10">K</text>
+
+                        <!-- Servo Valve -->
+                        <line x1="485" y1="100" x2="520" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <rect x="520" y="80" width="85" height="40" rx="4" fill="rgba(243,139,168,0.12)"
+                          stroke="#f38ba8" stroke-width="1.5" />
+                        <text x="562" y="96" text-anchor="middle" fill="#f38ba8" font-family="Fira Code"
+                          font-size="9">1</text>
+                        <line x1="540" y1="101" x2="586" y2="101" stroke="#f38ba8" stroke-width="0.8" />
+                        <text x="562" y="114" text-anchor="middle" fill="#f38ba8" font-family="Fira Code"
+                          font-size="8">Ï‰sÂ·s+1</text>
+                        <text x="562" y="132" text-anchor="middle" fill="#6c7086" font-family="Fira Code"
+                          font-size="7">Servo Valve</text>
+
+                        <!-- Actuator -->
+                        <line x1="605" y1="100" x2="640" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <rect x="640" y="80" width="55" height="40" rx="4" fill="rgba(148,226,213,0.12)"
+                          stroke="#94e2d5" stroke-width="1.5" />
+                        <text x="667" y="96" text-anchor="middle" fill="#94e2d5" font-family="Fira Code"
+                          font-size="10">1</text>
+                        <line x1="650" y1="101" x2="685" y2="101" stroke="#94e2d5" stroke-width="0.8" />
+                        <text x="667" y="114" text-anchor="middle" fill="#94e2d5" font-family="Fira Code"
+                          font-size="10">s</text>
+                        <text x="667" y="132" text-anchor="middle" fill="#6c7086" font-family="Fira Code"
+                          font-size="7">Actuator</text>
+
+                        <!-- 6th Order Load -->
+                        <line x1="695" y1="100" x2="720" y2="100" stroke="#a6adc8" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <rect x="720" y="55" width="350" height="90" rx="6" fill="rgba(250,179,135,0.08)"
+                          stroke="#fab387" stroke-width="1.5" />
+                        <foreignObject x="725" y="58" width="340" height="84">
+                          <div xmlns="http://www.w3.org/1999/xhtml"
+                            style="height:100%; display:flex; flex-direction:column; justify-content:center; align-items:center; color:#fab387; font-family:'Fira Code'; text-align:center;">
+                            <div style="font-size:14px; font-weight:700; margin-bottom:6px; text-transform:uppercase;">
+                              Sixth-Order Load Effect</div>
+                            <div style="font-size:11px;">
+                              \[ K \frac{(s^2 + 2\zeta_{n1}\omega_{n1}s + \omega_{n1}^2)(s^2 + 2\zeta_{n2}\omega_{n2}s +
+                              \omega_{n2}^2)}{(s^2 + 2\zeta_1\omega_1s + \omega_1^2)(s^2 + 2\zeta_2\omega_2s +
+                              \omega_2^2)(s^2 + 2\zeta_3\omega_3s + \omega_3^2)} \]
+                            </div>
+                          </div>
+                        </foreignObject>
+
+                        <!-- Output Xp -->
+                        <line x1="1070" y1="100" x2="1110" y2="100" stroke="#a6e3a1" stroke-width="1.5"
+                          marker-end="url(#arrowTeori)" />
+                        <text x="1105" y="92" fill="#a6e3a1" font-family="Fira Code" font-size="11">Xp</text>
+
+                        <!-- Feedback line -->
+                        <line x1="1100" y1="100" x2="1100" y2="170" stroke="#f38ba8" stroke-width="1"
+                          stroke-dasharray="3" />
+                        <line x1="1100" y1="170" x2="72" y2="170" stroke="#f38ba8" stroke-width="1"
+                          stroke-dasharray="3" />
+                        <line x1="72" y1="170" x2="72" y2="112" stroke="#f38ba8" stroke-width="1" stroke-dasharray="3"
+                          marker-end="url(#arrowTeori)" />
+                        <text x="585" y="185" text-anchor="middle" fill="#f38ba8" font-family="Fira Code"
+                          font-size="8">Feedback: Xp</text>
+
+                        <!-- Feedforward connection from Xc -->
+                        <line x1="50" y1="100" x2="50" y2="27" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3" />
+                        <line x1="50" y1="27" x2="248" y2="27" stroke="#89b4fa" stroke-width="1" stroke-dasharray="3"
+                          marker-end="url(#arrowTeori)" />
+                      </svg>
+                    </div>
+                    <!-- 6 numbered explanations -->
+                    <div class="teori-explanation-grid">
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">1</span>
+                        <span><strong>Feedforward F(Xc):</strong> Algoritma kontrol yang memberikan aksi antisipatif
+                          berdasarkan sinyal Control</span>
+                      </div>
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">2</span>
+                        <span><strong>Notch Filter Gn(s):</strong> Membuang frekuensi spesifik dari sinyal
+                          kontrol</span>
+                      </div>
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">3</span>
+                        <span><strong>Nonlinear PID:</strong> memproses sinyal eror e(t) untuk menghasilkan aksi
+                          kontrol</span>
+                      </div>
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">4</span>
+                        <span><strong>Servo Valve:</strong> Bentuk keterlambatan (time lag) servo saat mengubah arus
+                          listrik menjadi pembukaan Piston</span>
+                      </div>
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">5</span>
+                        <span><strong>Actuator:</strong> Representasikan Posisi piston dihitung sebagai akumulasi
+                          (integral) dari aliran fluida</span>
+                      </div>
+                      <div class="teori-exp-item">
+                        <span class="teori-num teori-num--sm">6</span>
+                        <span><strong>Xc</strong> representasikan sinyal perintah atau target posisi, sedangkan
+                          <strong>Xp</strong> adalah sinyal umpan balik dari posisi aktual piston</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 2: Kriteria Kinerja Sistem Kontrol -->
+                <div class="section-page" data-section="2">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title">Kriteria Kinerja Sistem Kontrol</h2>
+                        <div class="teori-split__text">
+                          <p><strong><span style="color:var(--accent-blue)">1. Transien:</span></strong> Perilaku kurva
+                            saat awal bergerak dari kondisi awal hingga sesaat sebelum mencapai target akhir.</p>
+                          <p><strong><span style="color:var(--accent-purple)">2. Tunak (Steady State):</span></strong>
+                            Perilaku kurva ketika waktu telah berjalan cukup lama dan sudah stabil atau tenang.</p>
+                        </div>
+                      </div>
+                      <div class="teori-split__right">
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Overshoot ($M_p$)</div>
+                            <div class="teori-item-desc">Nilai puncak tertinggi yang melebihi setpoint. Indikator utama
+                              stabilitas transien.</div>
+                            <div class="teori-item-formula">
+                              \[ M_p = \frac{|y_{peak} - y_{ss}|}{y_{ss}} \times 100\% \]
+                            </div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Rise Time ($t_r$)</div>
+                            <div class="teori-item-desc">Waktu untuk mencapai 90% target pertama kalinya. Indikator
+                              kecepatan respons sistem.</div>
+                            <div class="teori-item-formula">
+                              \[ t_r = t_{90\%} - t_{10\%} \]
+                            </div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Settling Time ($t_s$)</div>
+                            <div class="teori-item-desc">Waktu agar respons berhasil menetap dalam pita toleransi error
+                              (umumnya &plusmn;5%).</div>
+                            <div class="teori-item-formula">
+                              \[ t_s = t_{toleransi} - t_{awal} \]
+                            </div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">04</span>
+                          <div>
+                            <div class="teori-item-title">Steady State Error ($e_{ss}$)</div>
+                            <div class="teori-item-desc">Selisih antara titik referensi dan nilai keluaran akhir.
+                              Indikator utama akurasi sistem.</div>
+                            <div class="teori-item-formula">
+                              \[ e_{ss} = \lim_{t \to \infty} |r(t) - y(t)| \]
+                            </div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">05</span>
+                          <div>
+                            <div class="teori-item-title">Integral of Absolute Error (IAE)</div>
+                            <div class="teori-item-desc">Akumulasi total error secara absolut. Metrik komprehensif
+                              performa kontrol sistem.</div>
+                            <div class="teori-item-formula">
+                              \[ IAE = \int_{0}^{t} |e(\tau)| \, d\tau \]
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 3: Pengertian Kontroler PID -->
+                <div class="section-page" data-section="3">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title">Pengertian Kontroler PID</h2>
+                        <p class="teori-split__desc">PID adalah gabungan dari 3 unsur Yaitu Kp (Present), Ki (Past) dan
+                          Kd (Future) yang digabungkan sehingga menghasilkan sinyal kontrol total u(t) dengan bentuk
+                          standar: (Ã…strÃ¶m & HÃ¤gglund, 1995).</p>
+                        <div class="formula-block" style="margin-top:20px; text-align:center;">
+                          \[ u(t) = K_p e(t) + K_i \int_{0}^{t} e(\tau) d\tau + K_d \frac{de(t)}{dt} \]
+                        </div>
+                      </div>
+                      <div class="teori-split__right">
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Kontrol Proporsional (P): Pengaruh Kp</div>
+                            <div class="teori-item-desc">Nilai Kp yang meningkat umumnya mempercepat waktu naik (rise
+                              time), tetapi jika terlalu besar dapat menyebabkan overshoot dan menurunkan stabilitas
+                              sistem (Ogata, 2010; Dorf & Bishop, 2017).</div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Kontrol Integral (I): Pengaruh Ki</div>
+                            <div class="teori-item-desc">Ki berperan menghilangkan steady-state error dengan
+                              mengakumulasi error sepanjang waktu. Namun memperlambat respon dan memicu ketidakstabilan
+                              (Ogata, 2010; Dorf & Bishop, 2017).</div>
+                          </div>
+                        </div>
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Kontrol Derivatif (D): Pengaruh Kd</div>
+                            <div class="teori-item-desc">Menaikkan stabilitas respons transien, mengurangi overshoot dan
+                              osilasi, namun nilai yang terlalu besar dapat memperkuat pengaruh derau (noise) pada
+                              sinyal pengukuran (Ogata, 2010; Dorf & Bishop, 2017).</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 4: Pengertian Tuning -->
+                <div class="section-page" data-section="4">
+                  <div class="section-page__content">
+                    <h2 class="section-page__title">Pengertian Tuning</h2>
+                    <p>Tuning kontroler adalah prosedur sistematis untuk menentukan nilai numerik yang optimal bagi
+                      parameter kontroler (dalam hal ini agar sistem kontrol berperilaku sesuai dengan spesifikasi
+                      kinerja yang diinginkan (Smith & Corripio, 2006). Dengan Tujuan utama <strong>Kestabilan, Respon
+                        yang baik</strong> dan memastikan <strong>ketahanan</strong>.</p>
+                    <div class="teori-tuning-box">
+                      <p>Approximasi <strong>FOPDT</strong> yang menggunakan Parameter karakteristik proses (<strong>K
+                          (Process Gain)</strong>, <strong>L (Dead Time)</strong>, dan <strong>T (Time
+                          Constant)</strong>) yang merupakan upaya untuk menyederhanakan dinamika sistem yang kompleks
+                        menjadi sebuah model matematis orde satu dengan waktu tunda. (Smith & Corripio, 2006).</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div><!-- /section-slide__track -->
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="3">
+          <div class="section-slide">
+            <div class="section-slide__scroll" data-sections>
+              <div class="section-slide__track">
+
+                <!-- Section 1: Solusi Auto Tuning PPO-RL -->
+                <div class="section-page" data-section="0">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title">Auto Tuning Berbasis PPO-RL</h2>
+                        <p class="teori-split__desc">Secara garis besar adalah untuk membangun sistem kontrol berbasis
+                          Machine Learning yang dapat melakukan <strong>gain scheduling</strong> terhadap perubahan
+                          setpoint dan dapat digunakan secara universal untuk banyak orde bahkan orde tinggi dengan
+                          <strong>kemudahan</strong> dalam penggunaan dan memiliki <strong>kestabilan yang
+                            baik.</strong>
+                        </p>
+                      </div>
+                      <div class="teori-split__right">
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Adaptif terhadap dinamika nonlinier</div>
+                            <div class="teori-item-desc">PPO-RL tidak memerlukan model matematis eksplisit dari plant,
+                              sehingga mampu menyesuaikan parameter kontrol secara efektif pada sistem nonlinier dan
+                              kompleks yang sulit ditangani metode tuning konvensional (Sutton & Barto, 2018).</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Robust terhadap perubahan kondisi operasi</div>
+                            <div class="teori-item-desc">Melalui proses pembelajaran berbasis interaksi, PPO dapat
+                              mempertahankan kinerja kontrol meskipun terjadi perubahan parameter sistem, gangguan
+                              eksternal, atau ketidakpastian model.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Optimasi berbasis kriteria kinerja langsung</div>
+                            <div class="teori-item-desc">PPO-RL memungkinkan perancangan reward function yang secara
+                              langsung merepresentasikan indeks kinerja kontrol seperti IAE, overshoot, atau settling
+                              time, sehingga tuning diarahkan langsung pada tujuan performa yang diinginkan.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">04</span>
+                          <div>
+                            <div class="teori-item-title">Stabilitas pembelajaran yang lebih baik</div>
+                            <div class="teori-item-desc">Mekanisme policy clipping pada PPO membatasi perubahan
+                              kebijakan secara berlebihan antar iterasi, sehingga proses training lebih stabil dan
+                              konvergen dibandingkan banyak metode RL lainnya (Schulman et al., 2017).</div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 2: Konsep Dasar RL & Komponen -->
+                <div class="section-page" data-section="1">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title">Konsep Dasar Reinforcement Learning</h2>
+                        <div class="teori-split__text">
+                          <p>Reinforcement Learning (RL) merupakan pendekatan pembelajaran yang lebih otonom dan
+                            langsung. Dalam RL, agen AI belajar melalui interaksi coba-gagal (trial-and-error) dengan
+                            sistem atau simulasinya.</p>
+                          <p>Agen mencoba berbagai kombinasi parameter PID (sebagai aksi), mengamati respons sistem
+                            (state), dan menerima umpan balik berupa reward atau penalty berdasarkan performa kontrol
+                            yang dicapai (Sutton & Barto, 2018).</p>
+                          <p>Interaksi antara agen dan lingkungan ini dapat diuraikan menjadi <strong>lima komponen
+                              inti</strong>, yang dalam konteks penelitian ini didefinisikan sebagai berikut:</p>
+                        </div>
+                      </div>
+                      <div class="teori-split__right">
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Agen (Agent)</div>
+                            <div class="teori-item-desc">Agen adalah sang pembelajar dan pengambil keputusan. Ia adalah
+                              "otak" dari sistem yang bertugas untuk mengamati kondisi lingkungan dan memilih aksi yang
+                              paling tepat.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Lingkungan (Environment)</div>
+                            <div class="teori-item-desc">Lingkungan adalah "dunia" di mana agen beroperasi. Ia
+                              mendefinisikan aturan, menerima aksi dari agen, dan merespons dengan memberikan kondisi
+                              baru serta sinyal hadiah.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Aksi (Action)</div>
+                            <div class="teori-item-desc">Aksi adalah himpunan semua kemungkinan tindakan yang dapat
+                              dipilih oleh agen pada setiap langkah waktu.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">04</span>
+                          <div>
+                            <div class="teori-item-title">Kondisi (State)</div>
+                            <div class="teori-item-desc">Kondisi atau state adalah representasi dari lingkungan pada
+                              satu titik waktu tertentu. Ini adalah informasi yang "dilihat" oleh agen untuk membuat
+                              keputusan aksinya.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">05</span>
+                          <div>
+                            <div class="teori-item-title">Hadiah (Reward)</div>
+                            <div class="teori-item-desc">Hadiah adalah sinyal umpan balik numerik yang diterima agen
+                              dari lingkungan setelah melakukan sebuah aksi. Sinyal ini berfungsi sebagai penentu apakah
+                              aksi yang diambil baik atau buruk.</div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 3: Pengertian PPO -->
+                <div class="section-page" data-section="2">
+                  <div class="section-page__content section-page__content--wide">
+                    <div class="teori-split">
+                      <div class="teori-split__left">
+                        <h2 class="teori-split__title">Proximal Policy Optimization (PPO)</h2>
+                        <div class="teori-split__text">
+                          <p>Dalam penelitian ini, digunakan algoritma Proximal Policy Optimization (PPO). PPO adalah
+                            salah satu algoritma <em>policy gradient</em> yang paling modern dan populer, yang
+                            dikembangkan oleh OpenAI. Algoritma ini dirancang untuk mengatasi salah satu tantangan
+                            terbesar dalam RL, yaitu ketidakstabilan proses pelatihan (Schulman dkk., 2017).</p>
+                          <p>Algoritma PPO dipilih sebagai metode utama karena menawarkan keseimbangan terbaik antara
+                            stabilitas performa dan kemudahan implementasi.</p>
+                        </div>
+                      </div>
+                      <div class="teori-split__right">
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">01</span>
+                          <div>
+                            <div class="teori-item-title">Unggul dari Metode Lama</div>
+                            <div class="teori-item-desc">Dibandingkan <em>Vanilla Policy Gradient</em>, PPO memiliki
+                              varians yang jauh lebih rendah. Dibandingkan <em>DDPG</em>, PPO tidak terlalu sensitif
+                              terhadap tuning hiperparameter, menjadikannya andal dan mudah direproduksi.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">02</span>
+                          <div>
+                            <div class="teori-item-title">Mencegah Perubahan Drastis</div>
+                            <div class="teori-item-desc">Algoritma RL lain sering mengambil langkah pembaruan terlalu
+                              besar yang berisiko merusak kebijakan yang sudah "cukup baik", membuat performa anjlok
+                              secara tiba-tiba.</div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">03</span>
+                          <div>
+                            <div class="teori-item-title">Mekanisme Penjepitan (Clipping)</div>
+                            <div class="teori-item-desc">PPO mencegah hal drastis tersebut menggunakan mekanisme
+                              <em>clipping</em> pada fungsi tujuan (objective function). Jarak kebijakan baru dibatasi
+                              secara efektif dilarang berbeda jauh dari versi lama.
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="teori-numbered-item">
+                          <span class="teori-num">04</span>
+                          <div>
+                            <div class="teori-item-title">Pembelajaran yang Monoton</div>
+                            <div class="teori-item-desc">Dengan membatasi langkah perbedaan tersebut, PPO memastikan
+                              proses pembelajaran beroperasi di wilayah aman, sehingga performa agen meningkat secara
+                              stabil dan monoton.</div>
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="4">
+          <div class="content-slide">
+            <div class="content-slide__header">
+              <div class="content-slide__breadcrumb">src &gt; <span>eha_model.md</span></div>
+            </div>
+            <div class="content-container"
+              style="display: flex; align-items: center; justify-content: center; height: 100%; overflow-y: auto;">
+              <div class="section-page__content--wide" style="width: 100%; padding: 40px;">
+                <div class="teori-split">
+                  <!-- LEFT: Placeholder Image -->
+                  <div class="teori-split__left">
+                    <h2 class="teori-split__title">Model Electro-Hydraulic Actuator (EHA)</h2>
+                    <div id="eha-diagram"
+                      style="width: 100%; height: auto; aspect-ratio: 4/3; max-height: 480px; background: rgba(255,255,255,0.95); border: 1px solid var(--border-default); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-top: 24px; position: relative; overflow: hidden; padding: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); cursor: pointer; transition: transform 0.2s;"
+                      onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                      <img src="actuators-10-00053-g002.png" alt="Electro-Hydraulic Actuator Diagram"
+                        style="width: 100%; height: 100%; object-fit: contain; border-radius: 12px;">
+                    </div>
+                  </div>
+
+                  <!-- RIGHT: EHA Steps -->
+                  <div class="teori-split__right">
+
+                    <div class="teori-numbered-item">
+                      <span class="teori-num">01</span>
+                      <div>
+                        <div class="teori-item-title">Aktuasi Servovalve</div>
+                        <div class="teori-item-desc">Arus listrik menggerakkan servo valve untuk memanipulasi aliran
+                          hidrolik yang mengoreksi posisi aktuator.</div>
+                      </div>
+                    </div>
+
+                    <div class="teori-numbered-item">
+                      <span class="teori-num">02</span>
+                      <div>
+                        <div class="teori-item-title">Pemrosesan Sinyal Kontrol</div>
+                        <div class="teori-item-desc">Algoritma kontrol memproses error tersebut dan mengonversinya
+                          menjadi sinyal arus listrik komando.</div>
+                      </div>
+                    </div>
+
+                    <div class="teori-numbered-item">
+                      <span class="teori-num">03</span>
+                      <div>
+                        <div class="teori-item-title">Pembacaan Sensor LVDT</div>
+                        <div class="teori-item-desc">Sensor LVDT membaca posisi mekanik aktual dari aktuator (Xp).</div>
+                      </div>
+                    </div>
+
+                    <div class="teori-numbered-item">
+                      <span class="teori-num">04</span>
+                      <div>
+                        <div class="teori-item-title">Perhitungan Error Sistem</div>
+                        <div class="teori-item-desc">Sistem akan menghitung nilai error dari selisih antara control
+                          signal dan posisi aktual (Xp). Atau untuk pada kasus kita menggunakan Response Sistem.</div>
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="5">
+          <div class="flowchart-slide">
+            <div class="content-slide__header"
+              style="padding:20px 32px 12px;border-bottom:1px solid var(--border-default);">
+              <div class="content-slide__breadcrumb">src &gt; <span>prosedur.flow</span></div>
+              <h2 class="content-slide__title">Prosedur Penelitian <span class="accent"></span></h2>
+            </div>
+            <div class="flowchart-container">
+              <svg class="flowchart-svg" viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
+                <!-- Arrow marker -->
+                <defs>
+                  <marker id="arrowFlow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#6c7086" />
+                  </marker>
+                </defs>
+
+                <!-- Node 0: Mulai -->
+                <rect x="30" y="100" width="80" height="40" rx="20" fill="transparent" stroke="#cdd6f4"
+                  stroke-width="1.5" />
+                <text x="70" y="125" text-anchor="middle" fill="#cdd6f4" font-family="Inter" font-size="14"
+                  font-weight="600">Mulai</text>
+
+                <!-- Arrow 0â†’1 -->
+                <line x1="110" y1="120" x2="140" y2="120" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+
+                <!-- Node 1: Studi Literatur -->
+                <g class="flowchart-node" data-modal="studi-literatur">
+                  <rect class="node-bg" x="140" y="85" width="150" height="70" rx="8" fill="rgba(137,180,250,0.12)"
+                    stroke="#89b4fa" stroke-width="1.5" />
+                  <text x="215" y="115" text-anchor="middle" fill="#89b4fa" font-family="Inter" font-size="14"
+                    font-weight="700">Studi Literatur</text>
+                  <text x="215" y="137" text-anchor="middle" fill="#6c7086" font-family="Fira Code" font-size="10">ðŸ“š
+                    Klik Detail</text>
+                </g>
+
+                <!-- Arrow 1â†’2 -->
+                <line x1="290" y1="120" x2="330" y2="120" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+
+                <!-- Node 2: Desain Sistem -->
+                <g class="flowchart-node" data-modal="desain-sistem">
+                  <rect class="node-bg" x="330" y="85" width="170" height="70" rx="8" fill="rgba(203,166,247,0.12)"
+                    stroke="#cba6f7" stroke-width="1.5" />
+                  <text x="415" y="115" text-anchor="middle" fill="#cba6f7" font-family="Inter" font-size="14"
+                    font-weight="700">Desain Sistem</text>
+                  <text x="415" y="137" text-anchor="middle" fill="#6c7086" font-family="Fira Code" font-size="10">âš™ï¸
+                    Klik Detail</text>
+                </g>
+
+                <!-- Arrow 2â†’3 -->
+                <line x1="500" y1="120" x2="540" y2="120" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+
+                <!-- Node 3: Optimasi Parameter PID -->
+                <g class="flowchart-node" data-modal="optimasi-pid">
+                  <rect class="node-bg" x="540" y="85" width="190" height="70" rx="8" fill="rgba(166,227,161,0.12)"
+                    stroke="#a6e3a1" stroke-width="1.5" />
+                  <text x="635" y="115" text-anchor="middle" fill="#a6e3a1" font-family="Inter" font-size="13"
+                    font-weight="700">Optimasi Parameter PID</text>
+                  <text x="635" y="137" text-anchor="middle" fill="#6c7086" font-family="Fira Code" font-size="10">ðŸ¤–
+                    Klik Detail</text>
+                </g>
+
+                <!-- Arrow 3â†’4 (down to diamond) -->
+                <line x1="635" y1="155" x2="635" y2="175" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+
+                <!-- Node 4: Konvergen? (Diamond) -->
+                <g>
+                  <polygon points="635 180, 705 230, 635 280, 565 230" fill="rgba(249,226,175,0.12)" stroke="#f9e2af"
+                    stroke-width="1.5" />
+                  <text x="635" y="225" text-anchor="middle" fill="#f9e2af" font-family="Inter" font-size="12"
+                    font-weight="600">Apakah Model</text>
+                  <text x="635" y="243" text-anchor="middle" fill="#f9e2af" font-family="Inter" font-size="12"
+                    font-weight="600">Konvergen?</text>
+                </g>
+
+                <!-- Arrow 'Tidak' (Back to Desain Sistem) -->
+                <polyline points="705 230, 760 230, 760 40, 415 40, 415 75" fill="none" stroke="#6c7086"
+                  stroke-width="1.5" marker-end="url(#arrowFlow)" stroke-dasharray="4" />
+                <text x="735" y="220" fill="#f38ba8" font-family="Inter" font-size="12" font-weight="600">Tidak</text>
+
+                <!-- Arrow 'Ya' (To Analisis Komparatif) -->
+                <line x1="565" y1="230" x2="505" y2="230" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+                <text x="535" y="220" fill="#a6e3a1" font-family="Inter" font-size="12" font-weight="600">Ya</text>
+
+                <!-- Node 5: Analisis Komparatif -->
+                <g class="flowchart-node" data-modal="analisis-komparatif">
+                  <rect class="node-bg" x="305" y="195" width="190" height="70" rx="8" fill="rgba(243,139,168,0.12)"
+                    stroke="#f38ba8" stroke-width="1.5" />
+                  <text x="400" y="225" text-anchor="middle" fill="#f38ba8" font-family="Inter" font-size="13"
+                    font-weight="700">Analisis Komparatif</text>
+                  <text x="400" y="247" text-anchor="middle" fill="#6c7086" font-family="Fira Code" font-size="10">ðŸ“Š
+                    Klik Detail</text>
+                </g>
+
+                <!-- Arrow 5â†’6 -->
+                <line x1="305" y1="230" x2="275" y2="230" stroke="#6c7086" stroke-width="1.5"
+                  marker-end="url(#arrowFlow)" />
+
+                <!-- Node 6: Selesai -->
+                <rect x="165" y="210" width="100" height="40" rx="20" fill="transparent" stroke="#cdd6f4"
+                  stroke-width="1.5" />
+                <text x="215" y="235" text-anchor="middle" fill="#cdd6f4" font-family="Inter" font-size="14"
+                  font-weight="600">Selesai</text>
+
+                <!-- Legend / Instructions -->
+                <rect x="30" y="320" width="300" height="90" rx="8" fill="rgba(30,30,46,0.8)" stroke="#313244"
+                  stroke-width="1" />
+                <text x="180" y="345" text-anchor="middle" fill="#6c7086" font-family="Fira Code" font-size="11"
+                  font-weight="600">ðŸ’¡ Petunjuk Interaksi</text>
+                <text x="50" y="370" fill="#a6adc8" font-family="Inter" font-size="12">â€¢ Klik kotak berwarna untuk
+                  membaca penjelasan</text>
+                <text x="50" y="392" fill="#a6adc8" font-family="Inter" font-size="12">â€¢ Tekan ESC untuk menutup
+                  penjelasan</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="6">
+          <div class="codeviewer-slide" style="display:flex; flex-direction:column; height:100%;">
+            <div class="content-slide__header"
+              style="padding:16px 32px 8px;border-bottom:1px solid var(--border-default);">
+              <div class="content-slide__breadcrumb">notebook &gt; <span>KodeFinal Achmad Khafid Zakariya.ipynb</span>
+              </div>
+              <h2 class="content-slide__title" style="font-size:18px;">Source Code Analytics <span
+                  class="accent"></span></h2>
+            </div>
+            <div id="codeviewer-tabs" class="codeviewer-tabs" style="justify-content:center;"></div>
+
+            <div class="codeviewer-wrapper scrollable-container"
+              style="flex:1; overflow-y:auto; padding:24px 0; display:flex; justify-content:center; align-items:flex-start;">
+              <div id="codeviewer-body" class="codeviewer-body"
+                style="width:90%; max-width:1100px; overflow:visible; height:max-content; margin:0; box-shadow:0 10px 40px rgba(0,0,0,0.3); border-radius:12px;">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-slide="7">
+          <div class="section-slide" style="height:100%;">
+            <div class="section-slide__scroll" data-sections style="height:100%;">
+              <div class="section-slide__track" style="height:100%;">
+
+                <div class="section-page" data-section="0" style="height:100%;">
+                  <div class="execution-slide" style="display:flex; flex-direction:column; height:100%;">
+                    <div
+                      style="display:flex; align-items:center; justify-content:space-between; padding:10px 24px; border-bottom:1px solid #313244; background:#181825; flex-shrink:0;">
+                      <div>
+                        <div class="content-slide__breadcrumb" style="margin-bottom:2px;">simulation &gt;
+                          <span>reward.py</span>
+                        </div>
+                        <h2 class="content-slide__title" style="font-size:16px; margin:0;">Live Execution <span
+                            class="accent"></span></h2>
+                      </div>
+                      <button id="btn-run-3" class="btn-run"
+                        style="padding:10px 28px; font-size:13px; border-radius:8px; border:none; background:var(--accent-mauve); color:#11111b; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow: 0 4px 15px rgba(203,166,247,0.3); transition: all 0.2s; flex-shrink:0;">
+                        <span class="play-icon">â–¶</span> RUN SCRIPT
+                      </button>
+                    </div>
+                    <div
+                      style="flex:1; display:flex; flex-direction:column; background:rgba(30,30,46,0.6); overflow:hidden; min-height:0;">
+                      <div
+                        style="padding:8px 16px; background:#1e1e2e; border-bottom:1px solid #313244; font-family:'Fira Code', monospace; font-size:12px; color:#a6adc8; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                        <span>Terminal Output / Figure 1</span>
+                        <div id="execution-status-3" class="execution-status"
+                          style="display:none; align-items:center; gap:8px;">
+                          <div class="spinner"
+                            style="width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:var(--accent-green); border-radius:50%; animation:spin 1s linear infinite;">
+                          </div>
+                          <span class="status-text" style="font-size:12px; color:var(--accent-green);">Menjalankan
+                            Python...</span>
+                        </div>
+                      </div>
+                      <div id="execution-output-3"
+                        style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:8px; position:relative; background:#11111b; min-height:0;">
+                        <span id="output-placeholder-3"
+                          style="color:#6c7086; font-style:italic; font-family:'Fira Code', monospace; font-size:13px;">~
+                          Tekan RUN SCRIPT untuk menampilkan plot Matplotlib ~</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 1: Control Signal -->
+                <div class="section-page" data-section="1" style="height:100%;">
+                  <div class="execution-slide" style="display:flex; flex-direction:column; height:100%;">
+                    <div
+                      style="display:flex; align-items:center; justify-content:space-between; padding:10px 24px; border-bottom:1px solid #313244; background:#181825; flex-shrink:0;">
+                      <div>
+                        <div class="content-slide__breadcrumb" style="margin-bottom:2px;">simulation &gt;
+                          <span>Controlsignal.py</span>
+                        </div>
+                        <h2 class="content-slide__title" style="font-size:16px; margin:0;">Live Execution <span
+                            class="accent">& Matplotlib</span></h2>
+                      </div>
+                      <button id="btn-run-2" class="btn-run"
+                        style="padding:10px 28px; font-size:13px; border-radius:8px; border:none; background:var(--accent-teal); color:#11111b; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow: 0 4px 15px rgba(116,199,236,0.3); transition: all 0.2s; flex-shrink:0;">
+                        <span class="play-icon">â–¶</span> RUN SCRIPT
+                      </button>
+                    </div>
+                    <div
+                      style="flex:1; display:flex; flex-direction:column; background:rgba(30,30,46,0.6); overflow:hidden; min-height:0;">
+                      <div
+                        style="padding:8px 16px; background:#1e1e2e; border-bottom:1px solid #313244; font-family:'Fira Code', monospace; font-size:12px; color:#a6adc8; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                        <span>Terminal Output / Figure 2</span>
+                        <div id="execution-status-2" class="execution-status"
+                          style="display:none; align-items:center; gap:8px;">
+                          <div class="spinner"
+                            style="width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:var(--accent-green); border-radius:50%; animation:spin 1s linear infinite;">
+                          </div>
+                          <span class="status-text" style="font-size:12px; color:var(--accent-green);">Menjalankan
+                            Python...</span>
+                        </div>
+                      </div>
+                      <div id="execution-output-2"
+                        style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:8px; position:relative; background:#11111b; min-height:0;">
+                        <span id="output-placeholder-2"
+                          style="color:#6c7086; font-style:italic; font-family:'Fira Code', monospace; font-size:13px;">~
+                          Tekan RUN SCRIPT untuk menampilkan plot Matplotlib ~</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section 2: System Response -->
+                <div class="section-page" data-section="2" style="height:100%;">
+                  <div class="execution-slide" style="display:flex; flex-direction:column; height:100%;">
+                    <div
+                      style="display:flex; align-items:center; justify-content:space-between; padding:10px 24px; border-bottom:1px solid #313244; background:#181825; flex-shrink:0;">
+                      <div>
+                        <div class="content-slide__breadcrumb" style="margin-bottom:2px;">simulation &gt;
+                          <span>SImulasicsv.py</span>
+                        </div>
+                        <h2 class="content-slide__title" style="font-size:16px; margin:0;">Live Execution <span
+                            class="accent">& Matplotlib</span></h2>
+                      </div>
+                      <button id="btn-run" class="btn-run"
+                        style="padding:10px 28px; font-size:13px; border-radius:8px; border:none; background:var(--accent-blue); color:#11111b; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow: 0 4px 15px rgba(137,180,250,0.3); transition: all 0.2s; flex-shrink:0;">
+                        <span class="play-icon">â–¶</span> RUN SCRIPT
+                      </button>
+                    </div>
+                    <div
+                      style="flex:1; display:flex; flex-direction:column; background:rgba(30,30,46,0.6); overflow:hidden; min-height:0;">
+                      <div
+                        style="padding:8px 16px; background:#1e1e2e; border-bottom:1px solid #313244; font-family:'Fira Code', monospace; font-size:12px; color:#a6adc8; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                        <span>Terminal Output / Figure 3</span>
+                        <div id="execution-status" class="execution-status"
+                          style="display:none; align-items:center; gap:8px;">
+                          <div class="spinner"
+                            style="width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:var(--accent-green); border-radius:50%; animation:spin 1s linear infinite;">
+                          </div>
+                          <span class="status-text" style="font-size:12px; color:var(--accent-green);">Menjalankan
+                            Python...</span>
+                        </div>
+                      </div>
+                      <div id="execution-output"
+                        style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:8px; position:relative; background:#11111b; min-height:0;">
+                        <span id="output-placeholder"
+                          style="color:#6c7086; font-style:italic; font-family:'Fira Code', monospace; font-size:13px;">~
+                          Tekan RUN SCRIPT untuk menampilkan plot Matplotlib ~</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- â”€â”€â”€ SLIDE 9: HISTOGRAM VIEWER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <section class="slide" data-slide="8">
+          <div class="section-slide" style="height:100%;">
+            <div class="section-slide__scroll" data-sections style="height:100%;">
+              <div class="section-slide__track" id="histogram-track" style="height:100%;">
+
+                <!-- Section 0: The Runner -->
+                <div class="section-page" data-section="0"
+                  style="height:100%; padding:0; align-items:stretch; justify-content:stretch;">
+                  <div class="execution-slide" style="display:flex; flex-direction:column; height:100%; width:100%;">
+                    <div
+                      style="display:flex; align-items:center; justify-content:space-between; padding:10px 24px; border-bottom:1px solid #313244; background:#181825; flex-shrink:0;">
+                      <div>
+                        <div class="content-slide__breadcrumb" style="margin-bottom:2px;">analysis &gt;
+                          <span>histogram.py</span>
+                        </div>
+                        <h2 class="content-slide__title" style="font-size:16px; margin:0;">Dashboard <span
+                            class="accent">Analisis Kinerja</span></h2>
+                      </div>
+                      <button id="btn-run-histogram" class="btn-run"
+                        style="padding:10px 28px; font-size:13px; border-radius:8px; border:none; background:linear-gradient(135deg,var(--accent-blue),var(--accent-mauve)); color:#11111b; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow: 0 4px 15px rgba(137,180,250,0.3); transition: all 0.2s; flex-shrink:0;">
+                        <span class="play-icon">ðŸ“Š</span> RUN HISTOGRAM
+                      </button>
+                    </div>
+                    <div
+                      style="flex:1; display:flex; flex-direction:column; background:rgba(30,30,46,0.6); overflow:hidden; min-height:0;">
+                      <div
+                        style="padding:8px 16px; background:#1e1e2e; border-bottom:1px solid #313244; font-family:'Fira Code', monospace; font-size:12px; color:#a6adc8; display:flex; justify-content:space-between; align-items:center; flex-shrink:0;">
+                        <span>Output / Figures (5 Segments)</span>
+                        <div id="histogram-status" class="execution-status"
+                          style="display:none; align-items:center; gap:8px;">
+                          <div class="spinner"
+                            style="width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:var(--accent-green); border-radius:50%; animation:spin 1s linear infinite;">
+                          </div>
+                          <span class="status-text" style="font-size:12px; color:var(--accent-green);">Menjalankan
+                            Python...</span>
+                        </div>
+                      </div>
+                      <div id="histogram-output"
+                        style="flex:1; overflow-y:auto; padding:16px; position:relative; background:#11111b; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <span id="histogram-placeholder"
+                          style="color:#6c7086; font-style:italic; font-family:'Fira Code', monospace; font-size:13px;">~
+                          Tekan RUN HISTOGRAM untuk menyelesaikan permodelan ~</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- â”€â”€â”€ SLIDE 10: KESIMPULAN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <section class="slide" data-slide="9">
+          <div class="conclusion-slide">
+            <div class="conclusion-content">
+              <h2> Kesimpulan</h2>
+              <ul class="conclusion-list">
+                <li>
+                  <span class="bullet green">1</span>
+                  <span>Berhasil melakukan <strong>Mengimpplementasikan</strong> sebuah sistem auto tuning untuk
+                    kontroler PID dengan algoritma PPO-PID.</span>
+                </li>
+                <li>
+                  <span class="bullet blue">2</span>
+                  <span>Hasil analisis perbandingan <strong>Peforma antara </strong> kontroler PPO-PID dan metode
+                    tuning ZieglerNichols berhasil menunjukkan jika PPO-PID bekerja dengan lebih pelan namun lebih
+                    presisi dari ZieglerNichols yang lebih cepat namun lebih kasar</span>
+                </li>
+                <li>
+                  <span class="bullet purple">3</span>
+                  <span>Berhasil menunjukkan keunggulan performa kontrol PID hasil tuning PPO dibandingkan dengan tuning
+                    ZieglerNichols</span>
+                </li>
+              </ul>
+
+              <div class="conclusion-metrics" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                <div class="improvement-badge">
+                  <div class="improvement-badge__value">&gt;64%</div>
+                  <div class="improvement-badge__label">IAE Improvement</div>
+                </div>
+                <div class="improvement-badge">
+                  <div class="improvement-badge__value">&lt;14s</div>
+                  <div class="improvement-badge__label">Settling Time</div>
+                </div>
+                <div class="improvement-badge">
+                  <div class="improvement-badge__value">&gt;81%</div>
+                  <div class="improvement-badge__label">SSE Correction</div>
+                </div>
+                <div class="improvement-badge">
+                  <div class="improvement-badge__value">&gt;87%</div>
+                  <div class="improvement-badge__label">Overshoot Reduction</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- â”€â”€â”€ SLIDE 11: TERIMA KASIH â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <section class="slide" data-slide="10"
+          style="display:flex; align-items:center; justify-content:center; height:100%;">
+          <div class="thankyou-slide"
+            style="width:100%; display:flex; align-items:center; justify-content:center; text-align:center;">
+            <div class="thankyou-content" style="max-width:800px; padding:0 32px;">
+              <h2>Terima Kasih </h2>
+              <p style="margin:20px 0; line-height:1.6; color:var(--text-secondary);">Demikian presentasi sidang skripsi
+                ini. Penulis mengucapkan terima kasih yang sebesar-besarnya kepada
+                para dosen pembimbing, penguji, serta seluruh pihak yang telah memberikan dukungan dan bimbingan selama
+                proses penyelesaian skripsi ini.</p>
+              <div style="margin-top:40px;">
+                <div class="cover-badge" style="display:inline-block;">Sesi Tanya Jawab</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /slides-container -->
+
+      <!-- Navigation Arrows (Left / Right) -->
+      <button id="nav-prev" class="nav-arrow nav-arrow--left" title="Previous (â†)">&lt;/</button>
+      <button id="nav-next" class="nav-arrow nav-arrow--right" title="Next (â†’)">/&gt;</button>
+    </main>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       STATUS BAR
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <footer class="statusbar" style="display:none;">
+      <div class="statusbar__left">
+        <span class="statusbar__item">âš¡ main</span>
+        <span class="statusbar__item" id="status-slide">Slide 1 / 11</span>
+        <div class="statusbar__progress">
+          <div id="progress-bar" class="statusbar__progress-bar" style="width:9.1%"></div>
+        </div>
+      </div>
+      <div class="statusbar__right">
+        <span class="statusbar__item">UTF-8</span>
+        <span class="statusbar__item">Python 3.10</span>
+        <span class="statusbar__item">Plotly.js</span>
+      </div>
+    </footer>
+
+    <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       MODAL OVERLAY (Page 6)
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+    <div id="modal-overlay" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-title" class="modal-title"></h3>
+          <button id="modal-close" class="modal-close">âœ•</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+  </div><!-- /app-shell -->
+
+  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+       DIAGRAM ZOOM LIGHTBOX 
+       â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  <div id="lightbox-overlay"
+    style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(17, 17, 27, 0.95); z-index: 10000; align-items: center; justify-content: center; flex-direction: column;">
+    <div style="position: absolute; top: 20px; right: 30px; display: flex; align-items: center; gap: 20px;">
+      <span style="color: var(--text-muted); font-size: 14px;">Sistem Kontrol Close Loop EHA</span>
+      <button id="lightbox-close"
+        style="background: none; border: none; color: #fff; font-size: 32px; cursor: pointer; transition: transform 0.2s;">&times;</button>
+    </div>
+    <div id="lightbox-body" style="width: 90%; max-width: 1400px; padding: 20px;">
+      <!-- Cloned SVG goes here -->
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const zoomTriggers = [
+        { id: 'close-loop-diagram', title: 'Sistem Kontrol Close Loop' },
+        { id: 'eha-diagram', title: 'Electro-Hydraulic Actuator (EHA)' }
+      ];
+
+      const lightbox = document.getElementById('lightbox-overlay');
+      const lightboxBody = document.getElementById('lightbox-body');
+      const lightboxClose = document.getElementById('lightbox-close');
+      // The title span inside the overlay
+      const lightboxTitle = lightbox.querySelector('div span');
+
+      if (lightbox && lightboxBody && lightboxClose) {
+        zoomTriggers.forEach(triggerData => {
+          const el = document.getElementById(triggerData.id);
+          if (el) {
+            el.addEventListener('click', () => {
+              // Extract the SVG or IMG element to clone
+              const child = el.querySelector('svg') || el.querySelector('img');
+              if (child) {
+                const clone = child.cloneNode(true);
+                clone.style.width = '100%';
+                clone.style.maxWidth = '100%';
+                clone.style.height = 'auto';
+                // For images, ensure it contains properly
+                if (clone.tagName.toLowerCase() === 'img') {
+                  clone.style.objectFit = 'contain';
+                  clone.style.maxHeight = '80vh';
+                }
+
+                // Clear and append
+                lightboxBody.innerHTML = '';
+                lightboxBody.appendChild(clone);
+
+                // Update title dynamically
+                if (lightboxTitle) lightboxTitle.textContent = triggerData.title;
+
+                // Show Lightbox
+                lightbox.style.display = 'flex';
+              }
+            });
+          }
+        });
+
+        // Close button
+        lightboxClose.addEventListener('click', () => {
+          lightbox.style.display = 'none';
+        });
+
+        // Close on clicking outside
+        lightbox.addEventListener('click', (e) => {
+          if (e.target === lightbox || e.target === lightboxBody) {
+            lightbox.style.display = 'none';
+          }
+        });
+
+        // Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && lightbox.style.display === 'flex') {
+            lightbox.style.display = 'none';
+          }
+        });
+      }
+    });
+  </script>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+  <script src="flowchart.js"></script>
+  <script src="notebook_data.js"></script>
+  <script src="codeviewer.js"></script>
+  <script src="execution.js"></script>
+  <script src="dashboard.js"></script>
+
+</body>
+
+</html>
